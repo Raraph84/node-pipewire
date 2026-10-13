@@ -68,16 +68,13 @@ export const encodePodValue = (value: PodValue): Buffer => {
         for (const [propKey, propVal] of Object.entries(value.contents!)) {
             const encodedVal = encodePodValue(propVal);
 
-            const alignedVal = Buffer.alloc(align8(encodedVal.length));
-            encodedVal.copy(alignedVal);
-
             const prop = Buffer.alloc(koffi.sizeof(pw.pod.spa_pod_prop));
             koffi.encode(prop, pw.pod.spa_pod_prop, {
                 key: Number(propKey),
                 flags: 0,
                 value: { size: encodedVal.length, type: propVal.type }
             });
-            contents.push(Buffer.concat([prop, alignedVal]));
+            contents.push(Buffer.concat([prop, align8buf(encodedVal)]));
         }
 
         return Buffer.concat([objectBody, ...contents]);
@@ -92,11 +89,17 @@ export const parsePod = (ptr: unknown): PodValue => {
 export const encodePod = (value: PodValue): unknown => {
     const val = encodePodValue(value);
     const pod = Buffer.alloc(koffi.sizeof(pw.pod.spa_pod));
-    koffi.encode(pod, pw.pod.spa_pod, { type: value.type, size: val.length });
-    return Buffer.concat([pod, val]);
+    koffi.encode(pod, pw.pod.spa_pod, { size: val.length, type: value.type });
+    return Buffer.concat([pod, align8buf(val)]);
 };
 
 const align8 = (n: number) => (n + 7) & ~7;
+
+const align8buf = (buf: Buffer) => {
+    const alignedBuf = Buffer.alloc(align8(buf.length));
+    buf.copy(alignedBuf);
+    return alignedBuf;
+};
 
 export type PodValue = {
     type: spa_type;
