@@ -11,7 +11,20 @@ export const parsePodValue = (type: spa_type, body: unknown, offset: number, siz
     else if (type === pw.type.spa_type.SPA_TYPE_Double) return { type, value: koffi.decode(body, offset, "double") };
     else if (type === pw.type.spa_type.SPA_TYPE_String)
         return { type, value: koffi.decode(body, offset, koffi.array("char", size)) };
-    else if (type === pw.type.spa_type.SPA_TYPE_Object) {
+    else if (type === pw.type.spa_type.SPA_TYPE_Array) {
+        const endOffset = offset + size;
+
+        const arrayBody = koffi.decode(body, offset, pw.pod.spa_pod_array_body);
+        offset += koffi.sizeof(pw.pod.spa_pod_array_body);
+
+        const value: PodValue[] = [];
+        while (offset !== endOffset) {
+            value.push(parsePodValue(arrayBody.child.type, body, offset, arrayBody.child.size));
+            offset += arrayBody.child.size;
+        }
+
+        return { type, value };
+    } else if (type === pw.type.spa_type.SPA_TYPE_Object) {
         const endOffset = offset + size;
 
         const objectBody = koffi.decode(body, offset, pw.pod.spa_pod_object_body);
@@ -60,6 +73,16 @@ export const encodePodValue = (value: PodValue): Buffer => {
     } else if (value.type === pw.type.spa_type.SPA_TYPE_String) {
         const buf = Buffer.from(value.value as string);
         return buf;
+    } else if (value.type === pw.type.spa_type.SPA_TYPE_Array) {
+        const values = value.value as PodValue[];
+        const encodedValues = (value.value as PodValue[]).map(encodePodValue);
+
+        const arrayBody = Buffer.alloc(koffi.sizeof(pw.pod.spa_pod_array_body));
+        koffi.encode(arrayBody, pw.pod.spa_pod_array_body, {
+            child: { type: values[0]!.type, size: encodedValues[0]!.length }
+        });
+
+        return Buffer.concat([arrayBody, ...encodedValues]);
     } else if (value.type === pw.type.spa_type.SPA_TYPE_Object) {
         const objectBody = Buffer.alloc(koffi.sizeof(pw.pod.spa_pod_object_body));
         koffi.encode(objectBody, pw.pod.spa_pod_object_body, { type: value.objectType, id: 0 });
@@ -104,7 +127,7 @@ const align8buf = (buf: Buffer) => {
 export type PodValue = {
     type: spa_type;
 
-    value?: boolean | number | string;
+    value?: boolean | number | string | PodValue[];
 
     objectType?: spa_type;
     contents?: { [key: number]: PodValue };

@@ -15,3 +15,7 @@ export const spa_pod_prop = koffi.struct("spa_pod_prop", {
     flags: "uint32_t",
     value: spa_pod
 });
+
+export const spa_pod_array_body = koffi.struct("spa_pod_array_body", {
+    child: spa_pod
+});
