@@ -168,6 +168,7 @@ export default class Pipewire extends EventEmitter {
     }
 
     deinit(): void {
+        if (this.loopInterval) this.stopLoop();
         pw.proxy.pw_proxy_destroy(this.registry);
         koffi.unregister(this.registryEventGlobalRegister);
         koffi.unregister(this.registryEventGlobalRemoveRegister);
