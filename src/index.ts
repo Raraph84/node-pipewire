@@ -7,7 +7,7 @@ import PipewireLink from "./link.js";
 import bindings from "./bindings/index.js";
 import { spa_type } from "./bindings/type.js";
 import { spa_prop } from "./bindings/props.js";
-import { spa_param_type } from "./bindings/param.js";
+import { spa_param_type, spa_param_route } from "./bindings/param.js";
 
 export {
     Pipewire,
@@ -19,5 +19,6 @@ export {
     bindings,
     spa_type,
     spa_prop,
-    spa_param_type
+    spa_param_type,
+    spa_param_route
 };

@@ -83,6 +83,12 @@ export default class PipewireDevice extends PipewireObject {
         pw.device.pw_device_subscribe_params(this.deviceProxy, params, params.length);
     }
 
+    enumParams(type: spa_param_type) {
+        if (this.removed) return;
+        if (!this.deviceProxy) throw new Error(`Listener not attached to device ${this.id}`);
+        pw.device.pw_device_enum_params(this.deviceProxy, 0, type, 0, 0, null);
+    }
+
     deviceEventInfo(_data: unknown, info: unknown): void {
         this.emit("rawDeviceInfo", { info });
 
