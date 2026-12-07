@@ -7,7 +7,9 @@ import PipewireObject from "./object.js";
 import pw from "./bindings/index.js";
 
 export default class PipewireNode extends PipewireObject {
+    /** @deprecated */
     static readonly pw_node_state = pw.node.pw_node_state_enum;
+    /** @deprecated */
     static readonly spa_param_type = pw.param.spa_param_type;
 
     nodeName: string;
