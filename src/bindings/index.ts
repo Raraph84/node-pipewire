@@ -1,5 +1,6 @@
 import * as context from "./context.js";
 import * as core from "./core.js";
+import * as device from "./device.js";
 import * as dict from "./dict.js";
 import * as hook from "./hook.js";
 import * as link from "./link.js";
@@ -18,6 +19,7 @@ import * as type from "./type.js";
 export default {
     context,
     core,
+    device,
     dict,
     hook,
     link,
