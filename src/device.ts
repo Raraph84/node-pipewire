@@ -1,7 +1,7 @@
 import koffi from "koffi";
 import type Pipewire from "./pipewire.js";
 import type { spa_param_type } from "./bindings/param.js";
-import { type PodValue, parsePod } from "./pod.js";
+import { type PodValue, encodePod, parsePod } from "./pod.js";
 import PipewireObject from "./object.js";
 import pw from "./bindings/index.js";
 
@@ -63,6 +63,24 @@ export default class PipewireDevice extends PipewireObject {
         this.deviceEvents = null;
         this.deviceListener = null;
         this.deviceProxy = null;
+    }
+
+    setParam(param: spa_param_type, value: PodValue) {
+        const deviceProxy = pw.registry.pw_registry_bind(
+            this.pipewire.registry,
+            this.id,
+            this.type,
+            pw.device.PW_VERSION_DEVICE,
+            0
+        );
+        pw.device.pw_device_set_param(deviceProxy, param, 0, encodePod(value));
+        pw.proxy.pw_proxy_destroy(deviceProxy);
+    }
+
+    subscribeParams(params: spa_param_type[]) {
+        if (this.removed) return;
+        if (!this.deviceProxy) throw new Error(`Listener not attached to device ${this.id}`);
+        pw.device.pw_device_subscribe_params(this.deviceProxy, params, params.length);
     }
 
     deviceEventInfo(_data: unknown, info: unknown): void {

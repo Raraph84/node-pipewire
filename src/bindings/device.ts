@@ -50,3 +50,25 @@ export const pw_device_add_listener = pipewire.func("pw_device_add_listener", "i
     koffi.pointer(pw_device_events), // events
     "void*" // data
 ]);
+
+export const pw_device_enum_params = pipewire.func("pw_device_enum_params", "int", [
+    koffi.pointer(pw_device), // object
+    "int", // seq
+    "uint32_t", // id
+    "uint32_t", // start
+    "uint32_t", // num
+    koffi.pointer(spa_pod) // filter
+]);
+
+export const pw_device_subscribe_params = pipewire.func("pw_device_subscribe_params", "int", [
+    koffi.pointer(pw_device), // object
+    "uint32_t*", // ids
+    "uint32_t" // n_ids
+]);
+
+export const pw_device_set_param = pipewire.func("pw_device_set_param", "int", [
+    koffi.pointer(pw_device), // object
+    "uint32_t", // id
+    "uint32_t", // flags
+    koffi.pointer(spa_pod) // param
+]);
