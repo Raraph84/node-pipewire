@@ -1,4 +1,5 @@
 import Pipewire from "./pipewire.js";
+import PipewireDevice from "./device.js";
 import PipewireObject from "./object.js";
 import PipewireNode from "./node.js";
 import PipewirePort from "./port.js";
@@ -10,6 +11,7 @@ import { spa_param_type } from "./bindings/param.js";
 
 export {
     Pipewire,
+    PipewireDevice,
     PipewireObject,
     PipewireNode,
     PipewirePort,

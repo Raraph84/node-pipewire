@@ -2,6 +2,7 @@ import EventEmitter from "node:events";
 import koffi from "koffi";
 import pw from "./bindings/index.js";
 import PipewireObject from "./object.js";
+import PipewireDevice from "./device.js";
 import PipewireNode from "./node.js";
 import PipewirePort from "./port.js";
 import PipewireLink from "./link.js";
@@ -70,7 +71,9 @@ export default class Pipewire extends EventEmitter {
         const propsObj: { [key: string]: string } = {};
         for (const item of propsArray) propsObj[item.key] = item.value;
 
-        if (type === "PipeWire:Interface:Node")
+        if (type === "PipeWire:Interface:Device")
+            this.objects[id] = new PipewireDevice(this, id, permissions, type, version, propsObj);
+        else if (type === "PipeWire:Interface:Node")
             this.objects[id] = new PipewireNode(this, id, permissions, type, version, propsObj);
         else if (type === "PipeWire:Interface:Port")
             this.objects[id] = new PipewirePort(this, id, permissions, type, version, propsObj);
